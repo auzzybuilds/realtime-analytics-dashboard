@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Live web analytics dashboard fed by a Redis Streams clickstream pipeline." />
+    <title>Signal — Live Web Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Signal dashboard home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Signal</span>
+        </a>
+        <div class="topbar-right">
+          <span class="live-pill" id="livePill" role="status" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveLabel">Connecting</span>
+          </span>
+          <span class="clock" id="clock">--:--:-- UTC</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Real-time clickstream · Redis Streams</p>
+          <h1>Traffic, <em>as it happens.</em></h1>
+        </div>
+        <p class="hero-note">
+          A simulated website clickstream flows through Redis Streams into a live read model.
+          Charts refresh every second.
+        </p>
+      </section>
+
+      <section class="stat-grid" aria-label="Key metrics">
+        <article class="stat-card stat-card-accent">
+          <p class="card-label">Live events / sec</p>
+          <p class="stat-value" id="epsValue">—</p>
+          <p class="stat-meta" id="epsMeta">5-second average</p>
+        </article>
+        <article class="stat-card">
+          <p class="card-label">Error rate</p>
+          <p class="stat-value" id="errorRateValue">—</p>
+          <p class="stat-meta" id="errorRateMeta">Errors / requests in window</p>
+        </article>
+        <article class="stat-card">
+          <p class="card-label">Events in window</p>
+          <p class="stat-value" id="windowEventsValue">—</p>
+          <p class="stat-meta" id="windowEventsMeta">Last 60 seconds</p>
+        </article>
+        <article class="stat-card">
+          <p class="card-label">Latency p95</p>
+          <p class="stat-value" id="latencyValue">—</p>
+          <p class="stat-meta" id="latencyMeta">Simulated response time</p>
+        </article>
+      </section>
+
+      <section class="panel-grid">
+        <article class="panel span-8">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Throughput</p>
+              <h2>Events per second</h2>
+            </div>
+            <span class="panel-note" id="trafficWindow">Last 60s</span>
+          </header>
+          <div class="canvas-wrap">
+            <canvas id="trafficChart" role="img" aria-label="Line chart of events per second over the trailing window"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span><strong id="windowEventsFoot">—</strong> events in window</span>
+            <span><strong id="peakEpsFoot">—</strong> peak / sec</span>
+            <span><strong id="avgEpsFoot">—</strong> avg / sec</span>
+          </div>
+        </article>
+
+        <article class="panel span-4">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Where people click</p>
+              <h2>Top pages</h2>
+            </div>
+            <span class="panel-note" id="topPagesWindow">Rolling</span>
+          </header>
+          <div class="bars" id="topPages">
+            <p class="empty">Waiting for events…</p>
+          </div>
+        </article>
+
+        <article class="panel span-5">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Reliability</p>
+              <h2>Error rate</h2>
+            </div>
+            <span class="error-badge" id="errorRateBadge">—</span>
+          </header>
+          <div class="canvas-wrap canvas-sm">
+            <canvas id="errorChart" role="img" aria-label="Line chart of error rate over the trailing window"></canvas>
+          </div>
+          <div class="status-strip" id="statusStrip" aria-label="Status code breakdown"></div>
+          <p class="panel-caption">
+            The generator injects an 8-second error burst every 60 seconds, so the spikes in this chart are expected.
+          </p>
+        </article>
+
+        <article class="panel span-7">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Stream tail</p>
+              <h2>Live feed</h2>
+            </div>
+            <span class="panel-note">Latest 8 events</span>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Time (UTC)</th>
+                  <th scope="col">Page</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Latency</th>
+                  <th scope="col">Device</th>
+                </tr>
+              </thead>
+              <tbody id="feedBody">
+                <tr>
+                  <td colspan="5" class="empty">Waiting for events…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span id="runInfo">Generator → Redis Stream → consumer group → FastAPI</span>
+        <span>Simulated clickstream · 1s refresh</span>
+      </footer>
+    </main>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
