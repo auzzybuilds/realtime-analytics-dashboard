@@ -1,0 +1,52 @@
+x-app-env: &app-env
+  REDIS_URL: redis://redis:6379/0
+  STREAM_KEY: events:web
+  CONSUMER_GROUP: aggregators
+  CONSUMER_NAME: aggregator-1
+  METRICS_PREFIX: metrics:web
+  RECENT_KEY: events:web:recent
+  METRICS_TTL_SECONDS: "900"
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  aggregator:
+    build: .
+    command: ["python", "-m", "app.aggregator"]
+    environment: *app-env
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  generator:
+    build: .
+    command: ["python", "-m", "app.generator"]
+    environment:
+      <<: *app-env
+      EVENTS_PER_SECOND: "25"
+      RUN_SECONDS: "0"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: .
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      aggregator:
+        condition: service_started
+    restart: unless-stopped
