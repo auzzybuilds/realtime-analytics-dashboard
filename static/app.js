@@ -16,6 +16,7 @@
     ember: "#f26a2e",
     emberSoft: "#ffb38f",
     bone: "#f4f1ec",
+    ink: "#0a0a0a",
     muted: "rgba(244, 241, 236, 0.58)",
     faint: "rgba(244, 241, 236, 0.36)",
     grid: "rgba(244, 241, 236, 0.08)",
@@ -141,7 +142,7 @@
     const lastY = yFor(values[lastIndex]);
     ctx.beginPath();
     ctx.arc(lastX, lastY, 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.ink || "#0a0a0a";
+    ctx.fillStyle = COLORS.ink;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = options.color;
