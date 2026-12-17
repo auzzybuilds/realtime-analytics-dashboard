@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.redis/
+*.log
+artifacts/*.json
+!artifacts/run_summary.example.json
