@@ -1,6 +1,6 @@
 # Real-Time Analytics Dashboard
 
-[![CI](https://github.com/auzzybuilds/realtime-analytics-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/auzzybuilds/realtime-analytics-dashboard/actions/workflows/ci.yml)
+[![CI](https://github.com/verkstaddev/realtime-analytics-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/verkstaddev/realtime-analytics-dashboard/actions/workflows/ci.yml)
 
 A live web analytics dashboard fed by a simulated clickstream: a generator publishes page-view events to a Redis Stream, a consumer group rolls them into per-second aggregates, and FastAPI serves a dashboard that refreshes every second.
 
